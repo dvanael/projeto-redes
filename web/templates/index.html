@@ -1,99 +1,99 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <title>Projeto Redes</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 20px;
-    }
-    
-    h1 {
-      margin-bottom: 20px;
-    }
-    
-    .dashboard {
-      border: 3px solid #000;
-      border-radius: 20px;
-      padding: 20px;
-      background: #fff;
-    }
-    
-    .cards {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    
-    .card {
-      border: 2px solid #000;
-      border-radius: 15px;
-      padding: 15px;
-      width: 160px;
-      text-align: center;
-    }
-    
-    .card h3 {
-      margin: 0;
-      font-size: 14px;
-    }
-    
-    .card span {
-      font-size: 24px;
-      font-weight: bold;
-    }
-    
-    .section {
-      margin-top: 30px;
-    }
-    
-    .clients {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    
-    .client {
-      border: 2px solid #000;
-      border-radius: 15px;
-      padding: 15px;
-      width: 320px;
-    }
-    
-    .on {
-      color: green;
-      font-weight: bold;
-    }
-    
-    .off {
-      color: red;
-      font-weight: bold;
-    }
-    
-    .os {
-      font-weight: bold;
-      margin-top: 10px;
-    }
-    
-    .interfaces {
-      margin-top:7px;
-      font-size: 14px;
-    }
-  </style>
+<meta charset="UTF-8">
+<title>Projeto Redes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+  }
+
+  .dashboard {
+    border: 3px solid #000;
+    border-radius: 20px;
+    padding: 20px;
+    background: #fff;
+  }
+
+  .cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    border: 2px solid #000;
+    border-radius: 15px;
+    padding: 15px;
+    width: 160px;
+    text-align: center;
+  }
+
+  .card h3 {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .card span {
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .section {
+    margin-top: 30px;
+  }
+
+  .clients {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .client {
+    border: 2px solid #000;
+    border-radius: 15px;
+    padding: 15px;
+    width: 320px;
+  }
+
+  .on {
+    color: green;
+    font-weight: bold;
+  }
+
+  .off {
+    color: red;
+    font-weight: bold;
+  }
+
+  .os {
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  .interfaces {
+    margin-top:7px;
+    font-size: 14px;
+  }
+</style>
 </head>
 
 <body>
-  
+
   <h1>PROJETO REDES</h1>
   <div id="lastUpdate" style="margin-bottom: 15px; font-weight: bold;">
     Última atualização: --
   </div>
-  
+
   <div class="dashboard">
-    
+
     <div class="cards">
       <div class="card">
         <h3>Total clientes</h3>
@@ -116,94 +116,94 @@
         <span id="avg_ram">-</span>
       </div>
     </div>
-    
+
     <div class="section">
       <h2>Clientes</h2>
       <div id="clients" class="clients"></div>
     </div>
-    
+
   </div>
-  
-  <script>
-    function osIcon(os) {
-      if (!os) return `<i class="fa-solid fa-question"></i>`;
-      
-      os = os.toLowerCase();
-      
-      if (os.includes("linux"))
-      return `<i class="bi bi-tux"></i> Linux`;
-      
-      if (os.includes("windows"))
-      return `<i class="bi bi-windows"></i> Windows`;
-      
-      if (os.includes("mac"))
-      return `<i class="bi bi-apple"></i> macOS`;
-      
-      return `<i class="fa-solid fa-desktop"></i> Outro`;
+
+<script>
+  function osIcon(os) {
+    if (!os) return `<i class="fa-solid fa-question"></i>`;
+
+    os = os.toLowerCase();
+
+    if (os.includes("linux"))
+    return `<i class="bi bi-tux"></i> Linux`;
+
+    if (os.includes("windows"))
+    return `<i class="bi bi-windows"></i> Windows`;
+
+    if (os.includes("mac"))
+    return `<i class="bi bi-apple"></i> macOS`;
+
+    return `<i class="fa-solid fa-desktop"></i> Outro`;
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch("/api/data");
+      const data = await res.json();
+
+      if (!data.payload) return;
+
+      const summary = data.payload.summary;
+
+      document.getElementById("total_clients").innerText = summary.total_clients;
+      document.getElementById("on_off").innerText = `${summary.online_clients} | ${summary.offline_clients}`;
+      document.getElementById("avg_cpu").innerText = summary.avg_cpu_cores;
+      document.getElementById("avg_disk").innerText = summary.avg_disk_free_mb;
+      document.getElementById("avg_ram").innerText = summary.avg_ram_free_mb;
+
+      const clientsDiv = document.getElementById("clients");
+      clientsDiv.innerHTML = "";
+
+      data.payload.clients.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "client";
+
+        const statusClass = c.status === "ONLINE" ? "on" : "off";
+
+        let interfacesHtml = "";
+        if (c.metrics && c.metrics.interfaces) {
+          interfacesHtml = c.metrics.interfaces.map(i =>
+          `${i.name} - ${i.ip} (${i.status})`
+          ).join("<br>");
+        }
+        let osDiv =
+
+        div.innerHTML = `
+      <div><b>IP:</b> ${c.ip}
+      <span class="${statusClass}">${c.status}</span>
+      </div>
+      <div class="os">${osIcon(c.metrics?.os)}</div>
+      <div>RAM Livre (MB): ${c.metrics?.ram_free_mb ?? "-"}</div>
+      <div>Disco Livre (MB): ${c.metrics?.disk_free_mb ?? "-"}</div>
+      <div class="interfaces">
+        <strong>Interfaces</strong><br>
+        ${interfacesHtml}
+      </div>
+    `;
+
+        clientsDiv.appendChild(div);
+        if (data.last_update) {
+          const date = new Date(data.last_update * 1000);
+          document.getElementById("lastUpdate").innerText = "Última atualização: " + date.toLocaleString();
+        }
+
+      });
+
+    } catch (e) {
+      console.error("Erro ao atualizar dashboard", e);
     }
-    
-    async function loadData() {
-      try {
-        const res = await fetch("/api/status");
-        const data = await res.json();
-        
-        if (!data.payload) return;
-        
-        const summary = data.payload.summary;
-        
-        document.getElementById("total_clients").innerText = summary.total_clients;
-        document.getElementById("on_off").innerText = `${summary.online_clients} | ${summary.offline_clients}`;
-        document.getElementById("avg_cpu").innerText = summary.avg_cpu_cores;
-        document.getElementById("avg_disk").innerText = summary.avg_disk_free_mb;
-        document.getElementById("avg_ram").innerText = summary.avg_ram_free_mb;
-        
-        const clientsDiv = document.getElementById("clients");
-        clientsDiv.innerHTML = "";
-        
-        data.payload.clients.forEach(c => {
-          const div = document.createElement("div");
-          div.className = "client";
-          
-          const statusClass = c.status === "ONLINE" ? "on" : "off";
-          
-          let interfacesHtml = "";
-          if (c.metrics && c.metrics.interfaces) {
-            interfacesHtml = c.metrics.interfaces.map(i =>
-            `${i.name} - ${i.ip} (${i.status})`
-            ).join("<br>");
-          }
-          let osDiv = 
-          
-          div.innerHTML = `
-        <div><b>IP:</b> ${c.ip} 
-        <span class="${statusClass}">${c.status}</span>
-        </div>
-        <div class="os">${osIcon(c.metrics?.os)}</div>
-        <div>RAM Livre (MB): ${c.metrics?.ram_free_mb ?? "-"}</div>
-        <div>Disco Livre (MB): ${c.metrics?.disk_free_mb ?? "-"}</div>
-        <div class="interfaces">
-          <strong>Interfaces</strong><br>
-          ${interfacesHtml}
-        </div>
-      `;
-          
-          clientsDiv.appendChild(div);
-          if (data.last_update) {
-            const date = new Date(data.last_update * 1000);
-            document.getElementById("lastUpdate").innerText = "Última atualização: " + date.toLocaleString();
-          }
-          
-        });
-        
-      } catch (e) {
-        console.error("Erro ao atualizar dashboard", e);
-      }
-    }
-    
-    /* 5 segundos */
-    setInterval(loadData, 5000);
-    loadData();
-    
-  </script>
+  }
+
+  /* 5 segundos */
+  setInterval(loadData, 1000);
+  loadData();
+
+</script>
 </body>
 </html>
