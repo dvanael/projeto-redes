@@ -3,7 +3,7 @@ from utils import choose_interface
 
 MULTICAST_GROUP = "239.255.0.1"
 MULTICAST_PORT = 50000
-API_URL = "http://localhost:8000"
+API_URL = "http://localhost:8888"
 
 
 def avarange(l: list):
@@ -66,7 +66,7 @@ class DiscoveryServer:
 
                 self.clients[key].update()
 
-    def build_web_payload(self):
+    def build_data(self):
         now = time.time()
         online = []
         offline = []
@@ -95,7 +95,7 @@ class DiscoveryServer:
             else:
                 offline.append(entry)
 
-        payload = {
+        data = {
             "generated_at": now,
             "summary": {
                 "total_clients": len(self.clients),
@@ -108,11 +108,15 @@ class DiscoveryServer:
             "clients": online + offline,
         }
 
-        return payload
+        return data
+
+    def export_json(self):
+        with open("json/file.json", "w") as f:
+            json.dump(self.build_data(), f, indent=4)
 
     def sending(self, url):
-        payload = self.build_web_payload()
-        requests.post(url, json=payload, timeout=5)
+        data = self.build_data()
+        requests.post(url, json=data, timeout=5)
 
     def seding_loop(self):
         while True:
@@ -177,6 +181,7 @@ class DiscoveryServer:
             print("\n1 - Listar clientes")
             print("2 - Buscar MACs e Infos")
             print("3 - Detalhar cliente")
+            print("4 - Gerar JSON")
             print("0 - Sair")
             op = input("> ")
 
@@ -193,6 +198,9 @@ class DiscoveryServer:
                 value = input("IP:PORT : ")
                 ip, port = value.split(":")
                 self.show_client_details((ip, int(port)))
+
+            elif op == "4":
+                self.export_json()
 
             elif op == "0":
                 exit()
